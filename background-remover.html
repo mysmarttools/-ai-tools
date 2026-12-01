@@ -314,6 +314,63 @@ imageUpload.addEventListener("change", () => {
   status.textContent = "✅ Image uploaded successfully!";
 });
 
+// Offline fallback: kinaron se shuru karke same-color background hata deta hai
+// (logos aur solid/white background wali images ke liye best)
+async function simpleRemove(file, tolerance = 45) {
+  const bitmap = await createImageBitmap(file);
+  const w = bitmap.width, h = bitmap.height;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(bitmap, 0, 0);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const px = imgData.data;
+
+  // Background color = 4 corners ka average
+  const corners = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+  let br = 0, bg = 0, bb = 0;
+  corners.forEach(c => { br += px[c * 4]; bg += px[c * 4 + 1]; bb += px[c * 4 + 2]; });
+  br /= 4; bg /= 4; bb /= 4;
+
+  const isBg = (p) => {
+    const i = p * 4;
+    if (px[i + 3] === 0) return true;
+    const dr = px[i] - br, dg = px[i + 1] - bg, db = px[i + 2] - bb;
+    return Math.sqrt(dr * dr + dg * dg + db * db) <= tolerance;
+  };
+
+  const visited = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  let sp = 0;
+
+  const push = (p) => {
+    if (!visited[p] && isBg(p)) { visited[p] = 1; stack[sp++] = p; }
+  };
+
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % w, y = (p - x) / w;
+    if (x > 0) push(p - 1);
+    if (x < w - 1) push(p + 1);
+    if (y > 0) push(p - w);
+    if (y < h - 1) push(p + w);
+  }
+
+  for (let p = 0; p < w * h; p++) {
+    if (visited[p]) px[p * 4 + 3] = 0;
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+let usedSimpleMode = false;
+
 // Remove Background
 removeBtn.addEventListener("click", async () => {
   if (!selectedFile) {
@@ -364,8 +421,16 @@ removeBtn.addEventListener("click", async () => {
       }
     }
 
-    if (!blob) throw lastError || new Error("All model servers failed");
-    if (blob.size === 0) throw new Error("Empty result");
+    usedSimpleMode = false;
+
+    if (!blob) {
+      console.warn("AI model load nahi hua, simple mode chal raha hai. Last error:", lastError);
+      status.textContent = "⚙️ AI model load nahi hua, offline simple mode se background hata raha hoon...";
+      blob = await simpleRemove(selectedFile);
+      usedSimpleMode = true;
+    }
+
+    if (!blob || blob.size === 0) throw new Error("Empty result");
 
     resultBlob = blob;
 
@@ -375,7 +440,9 @@ removeBtn.addEventListener("click", async () => {
     preview.style.display = "block";
 
     progressFill.style.width = "100%";
-    status.textContent = "🎉 Background removed successfully!";
+    status.textContent = usedSimpleMode
+      ? "🎉 Background removed (simple mode: solid background ke liye best)."
+      : "🎉 Background removed successfully!";
     downloadBtn.style.display = "inline-block";
 
   } catch (error) {
