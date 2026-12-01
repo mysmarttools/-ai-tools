@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Free AI SEO Title Generator – Best Meta Titles Generator- AISmartTools</title>
+    <title>Free Meta Title Generator – Title AI Generator Best SEO Titles - AISmartTools</title>
 
     <link rel="canonical" href="https://aismarttools.vercel.app/title-generator">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="description" content="Generate SEO-friendly titles instantly with our Free AI SEO Title Generator. Create engaging, keyword-rich meta titles to improve search visibility, rankings, and click-through rates.">
+    <meta name="description" content="Best SEO-friendly free meta titles generate instantly with our Title AI Generator Best SEO Titles on AI Smart Tools. Improve your website rankings and click-through rate (CTR).">
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
@@ -18,7 +18,7 @@
         .mt-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 15px; }
         .mt-row > * { flex: 1 1 200px; }
         .mt-label { display: block; font-weight: 600; font-size: 14px; color: #334155; margin-bottom: 6px; }
-        #maxLen {
+        #maxLen, #titleType, #locationInput {
             width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
             font-size: 15px; background: #fff; color: #111827;
         }
@@ -87,6 +87,18 @@
                 <input id="brand" type="text" placeholder="Website / Brand Name (optional, e.g. TechInsights)" style="margin-top: 15px;" />
 
                 <div class="mt-row">
+                    <div>
+                        <label class="mt-label" for="titleType">Title type</label>
+                        <select id="titleType">
+                            <option value="shop" selected>🛒 Buy / Shop (E-commerce)</option>
+                            <option value="mixed">🛒 + 📝 Mixed (Shop titles first)</option>
+                            <option value="blog">📝 Blog / Guide</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mt-label" for="locationInput">City / Country (optional)</label>
+                        <input id="locationInput" type="text" placeholder="e.g. Pakistan, Karachi" />
+                    </div>
                     <div>
                         <label class="mt-label" for="maxLen">Maximum title length</label>
                         <select id="maxLen">
@@ -280,6 +292,8 @@
         var resultEl = $("titleResult");
         var statusEl = $("titleStatus");
         var countEl = $("titleCount");
+        var typeEl = $("titleType");
+        var locEl = $("locationInput");
 
         var SMALL_WORDS = ["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with"];
         var ACRONYMS = {
@@ -328,6 +342,51 @@
             "The Complete {K} Handbook: Tools, Tricks, Tips & Best Practices for {Y}"
         ];
 
+        // Buy / Shop (commercial intent) templates
+        var SHOP_SHORT = [
+            "Buy {K} Online – Best Price & Fast Delivery",
+            "Shop {K} Online | Free Delivery & Easy Returns",
+            "Buy {K} Online at Best Price in {Y}",
+            "Order {K} Online – Shop Now & Save Big",
+            "{K} for Sale – Shop the Best Deals Today",
+            "Shop {K} – Top Quality at Affordable Prices",
+            "Best {K} Deals – Buy Online & Save More",
+            "Shop Premium {K} – Order Online Today",
+            "Buy {K} Online – New Arrivals & Top Picks",
+            "Get {K} at the Best Price – Shop Online Now",
+            "{K} Online Store – Buy Now, Pay Easy",
+            "Top-Rated {K} – Buy Online with Fast Shipping",
+            "Shop the Latest {K} – Quality You Can Trust",
+            "Buy {K} Online – Safe, Quality & Affordable",
+            "Affordable {K} – Shop Now & Get Fast Delivery",
+            "{K} Online Shopping – Latest Collection {Y}",
+            "{K}: Buy Online at Great Prices | Shop Today"
+        ];
+
+        // Shop templates with city / country
+        var SHOP_LOCAL = [
+            "Buy {K} Online in {L} – Best Price & Fast Delivery",
+            "Shop {K} in {L} | Free Delivery & Easy Returns",
+            "{K} in {L} – Buy Online at Best Price ({Y})",
+            "Order {K} Online in {L} – Shop Now & Save",
+            "Best {K} in {L} – Shop Online at Great Prices"
+        ];
+
+        // Long shop templates (100 / 150 character mode)
+        var SHOP_LONG = [
+            "Buy {K} Online at the Best Price in {Y} – Fast Delivery, Easy Returns & Secure Payment",
+            "Shop {K} Online – Premium Quality, Affordable Prices, Fast Shipping & Great Deals",
+            "{K} for Sale: Buy Online, Compare Top Picks & Get the Best Price with Fast Delivery",
+            "Order {K} Online Today – New Arrivals, Trending Styles & Great Deals Available",
+            "Buy Best {K} Online – Top-Rated Quality, Safe Shopping & Fast Doorstep Delivery",
+            "Online {K} Store – Shop Latest Collection, Compare Prices & Order with Confidence",
+            "Buy {K} Online at the Best Price in {Y} – Premium Quality, Fast Delivery, Easy Returns, Secure Payment & Great Deals",
+            "Shop {K} Online – Wide Collection, Top-Rated Quality, Affordable Prices, Fast Shipping & Hassle-Free Returns Today"
+        ];
+
+        // Adds length when a shop title is too short (only when no brand is given)
+        var EXT_SHORT = [" | Shop Now", " | Fast Delivery", " | Best Price", " – Order Today"];
+
         var NUMBERS = [5, 7, 9, 10, 12];
 
         function titleCase(str) {
@@ -360,57 +419,116 @@
             statusEl.className = isError ? "error" : "";
         }
 
-        function buildTitles(keyword, brand, maxLen) {
-            var K = titleCase(keyword);
-            var Y = new Date().getFullYear();
-            var kwLower = keyword.toLowerCase();
-            var lo = maxLen === 60 ? 50 : Math.round(maxLen * 0.75);
-
-            var pool = maxLen > 70 ? LONG_TEMPLATES.concat(SHORT_TEMPLATES) : SHORT_TEMPLATES.slice();
+        function fitTemplates(pool, ctx) {
             var seen = {};
             var cands = [];
 
             pool.forEach(function (tpl) {
-                // "Best best seo" jaisa repeat na ho
+                var hasLoc = tpl.indexOf("{L}") !== -1;
+                if (hasLoc && !ctx.L) return;
+
+                // "Buy buy teddy" ya "Online online" jaisa repeat na ho
                 var firstWord = tpl.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "");
                 if (firstWord && firstWord !== "k" && firstWord !== "n" && firstWord !== "the" &&
-                    (kwLower === firstWord || kwLower.indexOf(firstWord + " ") === 0)) return;
+                    (ctx.kwLower === firstWord || ctx.kwLower.indexOf(firstWord + " ") === 0)) return;
+                if (/\bonline\b/.test(ctx.kwLower) && /online/i.test(tpl)) return;
 
                 var N = NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
-                var base = tpl.replace(/\{K\}/g, K).replace(/\{Y\}/g, Y).replace(/\{N\}/g, N);
+                var base = tpl.replace(/\{K\}/g, ctx.K).replace(/\{Y\}/g, ctx.Y)
+                              .replace(/\{N\}/g, N).replace(/\{L\}/g, ctx.L);
                 var finalTitle = null;
 
-                if (brand) {
-                    var seps = shuffle([" | ", " - "]);
+                if (ctx.brand) {
+                    var seps = base.indexOf(" | ") !== -1 ? [" - "] : [" | "];
                     for (var i = 0; i < seps.length; i++) {
-                        var withBrand = base + seps[i] + brand;
-                        if (withBrand.length <= maxLen) { finalTitle = withBrand; break; }
+                        var withBrand = base + seps[i] + ctx.brand;
+                        if (withBrand.length <= ctx.maxLen) { finalTitle = withBrand; break; }
                     }
                 }
-                if (!finalTitle && base.length <= maxLen) finalTitle = base;
+                if (!finalTitle && base.length <= ctx.maxLen) finalTitle = base;
                 if (!finalTitle) return;
+
+                // Chhota shop title ho to length extend karo (brand na ho tab)
+                if (ctx.shop && !ctx.brand && ctx.maxLen <= 70 && finalTitle.length < ctx.lo) {
+                    var exts = shuffle(EXT_SHORT.slice());
+                    for (var j = 0; j < exts.length; j++) {
+                        var extWords = exts[j].toLowerCase().replace(/[^a-z ]/g, " ").split(" ")
+                            .filter(function (w) { return w.length >= 3; });
+                        var lowerTitle = finalTitle.toLowerCase();
+                        var repeated = extWords.some(function (w) { return lowerTitle.indexOf(w) !== -1; });
+                        var extended = finalTitle + exts[j];
+                        if (!repeated && extended.length <= ctx.maxLen && extended.length >= ctx.lo) {
+                            finalTitle = extended;
+                            break;
+                        }
+                    }
+                }
 
                 var key = finalTitle.toLowerCase();
                 if (seen[key]) return;
                 seen[key] = true;
-                cands.push({ text: finalTitle, len: finalTitle.length });
+                cands.push({ text: finalTitle, len: finalTitle.length, local: hasLoc });
             });
-
-            // Fallback: koi template fit na ho (lamba keyword)
-            if (!cands.length) {
-                var fb = brand ? cutAtWord(K, maxLen - brand.length - 3) + " | " + brand : K;
-                fb = cutAtWord(fb, maxLen);
-                cands.push({ text: fb, len: fb.length });
-            }
 
             shuffle(cands);
             cands.forEach(function (c) {
-                c.inRange = c.len >= lo && c.len <= maxLen;
-                c.dist = c.inRange ? 0 : Math.abs(c.len - lo);
+                c.inRange = c.len >= ctx.lo && c.len <= ctx.maxLen;
+                c.dist = c.inRange ? 0 : Math.abs(c.len - ctx.lo);
             });
-            cands.sort(function (a, b) { return a.dist - b.dist; });
+            cands.sort(function (a, b) {
+                if (a.dist !== b.dist) return a.dist - b.dist;
+                if (ctx.L && a.local !== b.local) return a.local ? -1 : 1;
+                return 0;
+            });
+            return cands;
+        }
 
-            return { titles: cands.slice(0, 10), lo: lo };
+        function buildTitles(keyword, brand, maxLen, type, loc) {
+            var lo = maxLen <= 60 ? 50 : (maxLen <= 70 ? 55 : Math.round(maxLen * 0.55));
+            var baseCtx = {
+                K: titleCase(keyword),
+                Y: new Date().getFullYear(),
+                L: loc ? titleCase(loc) : "",
+                kwLower: keyword.toLowerCase(),
+                brand: brand,
+                maxLen: maxLen,
+                lo: lo
+            };
+
+            var shopPool = (maxLen > 70 ? SHOP_LONG.concat(SHOP_SHORT) : SHOP_SHORT.slice()).concat(SHOP_LOCAL);
+            var infoPool = maxLen > 70 ? LONG_TEMPLATES.concat(SHORT_TEMPLATES) : SHORT_TEMPLATES.slice();
+
+            var shopCtx = Object.assign({}, baseCtx, { shop: true });
+            var infoCtx = Object.assign({}, baseCtx, { shop: false });
+
+            var titles = [];
+            if (type === "shop") {
+                titles = fitTemplates(shopPool, shopCtx).slice(0, 10);
+            } else if (type === "blog") {
+                titles = fitTemplates(infoPool, infoCtx).slice(0, 10);
+            } else {
+                var shopList = fitTemplates(shopPool, shopCtx).slice(0, 6);
+                var infoList = fitTemplates(infoPool, infoCtx).slice(0, 4);
+                titles = shopList.concat(infoList);
+            }
+
+            // Lambe mode mein chhote titles hata do (agar kaafi lambe titles mil jayen)
+            if (maxLen > 70) {
+                var longOnes = titles.filter(function (t) { return t.len >= 60; });
+                if (longOnes.length >= 3) titles = longOnes;
+            }
+
+            // Fallback: koi template fit na ho (lamba keyword)
+            if (!titles.length) {
+                var prefix = type === "blog" ? "" : "Buy ";
+                var suffix = type === "blog" ? "" : " Online";
+                var core = prefix + baseCtx.K + suffix;
+                var fb = brand ? cutAtWord(core, maxLen - brand.length - 3) + " | " + brand : core;
+                fb = cutAtWord(fb, maxLen);
+                titles = [{ text: fb, len: fb.length, inRange: fb.length >= lo && fb.length <= maxLen }];
+            }
+
+            return { titles: titles, lo: lo };
         }
 
         function copyText(text, btn) {
@@ -488,7 +606,9 @@
                 return;
             }
 
-            var result = buildTitles(keyword, brand, maxLen);
+            var type = typeEl.value || "shop";
+            var loc = locEl.value.trim();
+            var result = buildTitles(keyword, brand, maxLen, type, loc);
             var inRange = result.titles.filter(function (t) { return t.inRange; }).length;
 
             render(result, maxLen);
@@ -510,6 +630,8 @@
         keywordEl.addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
         brandEl.addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
         maxLenEl.addEventListener("change", function () { if (keywordEl.value.trim()) generate(); });
+        typeEl.addEventListener("change", function () { if (keywordEl.value.trim()) generate(); });
+        locEl.addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
 
     })();
     </script>
