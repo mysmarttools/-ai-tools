@@ -329,19 +329,43 @@ removeBtn.addEventListener("click", async () => {
   status.textContent = "🤖 Loading AI model... first use may take 30-60 seconds.";
 
   try {
-    const blob = await removeBackground(selectedFile, {
-      publicPath: "https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
-      output: { format: "image/png" },
-      progress: (key, current, total) => {
-        if (total > 0) {
-          const percent = Math.min(100, Math.round((current / total) * 100));
-          progressFill.style.width = percent + "%";
-          status.textContent = "🤖 Downloading/processing... " + percent + "%";
-        }
-      }
-    });
+    // Model files ke liye kai CDN: jo pehla chale ga wohi use hoga
+    const MODEL_SOURCES = [
+      "https://cdn.jsdelivr.net/npm/@imgly/background-removal-data@1.5.5/dist/",
+      "https://unpkg.com/@imgly/background-removal-data@1.5.5/dist/",
+      "https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/"
+    ];
 
-    if (!blob || blob.size === 0) throw new Error("Empty result");
+    let blob = null;
+    let lastError = null;
+
+    for (let i = 0; i < MODEL_SOURCES.length; i++) {
+      try {
+        status.textContent = "🤖 Loading AI model (server " + (i + 1) + "/" + MODEL_SOURCES.length + ")...";
+        progressFill.style.width = "0%";
+
+        blob = await removeBackground(selectedFile, {
+          publicPath: MODEL_SOURCES[i],
+          model: "small",
+          output: { format: "image/png" },
+          progress: (key, current, total) => {
+            if (total > 0) {
+              const percent = Math.min(100, Math.round((current / total) * 100));
+              progressFill.style.width = percent + "%";
+              status.textContent = "🤖 Downloading/processing... " + percent + "%";
+            }
+          }
+        });
+        break; // kaam ho gaya
+      } catch (err) {
+        console.warn("Model source failed:", MODEL_SOURCES[i], err);
+        lastError = err;
+        blob = null;
+      }
+    }
+
+    if (!blob) throw lastError || new Error("All model servers failed");
+    if (blob.size === 0) throw new Error("Empty result");
 
     resultBlob = blob;
 
