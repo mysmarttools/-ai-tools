@@ -5,20 +5,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Free Meta Title Generator – Title AI Generator Best SEO Titles - AISmartTools </title>
+    <title>Free AI SEO Title Generator – Best Meta Titles Generator- AISmartTools</title>
 
-title ai generator
     <link rel="canonical" href="https://aismarttools.vercel.app/title-generator">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="description" content="Best SEO-friendly free meta titles generate instantly with our Title AI Generator Best SEO Titles on AI Smart Tools. Improve your website rankings and click-through rate (CTR).">
+    <meta name="description" content="Generate SEO-friendly titles instantly with our Free AI SEO Title Generator. Create engaging, keyword-rich meta titles to improve search visibility, rankings, and click-through rates.">
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .mt-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 15px; }
+        .mt-row > * { flex: 1 1 200px; }
+        .mt-label { display: block; font-weight: 600; font-size: 14px; color: #334155; margin-bottom: 6px; }
+        #maxLen {
+            width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 15px; background: #fff; color: #111827;
+        }
+        #titleStatus { margin-top: 15px; text-align: center; font-weight: 600; color: #64748b; min-height: 22px; }
+        #titleStatus.error { color: #dc2626; }
+
+        #titleList { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+        .mt-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+        }
+        .mt-num {
+            flex: 0 0 28px; height: 28px; border-radius: 50%; background: #0879d1; color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+        }
+        .mt-text { flex: 1; text-align: left; font-weight: 600; color: #0f172a; line-height: 1.4; word-break: break-word; }
+        .mt-badge { flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 20px; white-space: nowrap; }
+        .mt-badge.ok { background: #dcfce7; color: #166534; }
+        .mt-badge.warn { background: #fef3c7; color: #92400e; }
+        .mt-copy {
+            flex: 0 0 auto; border: 1px solid #0879d1; background: #fff; color: #0879d1;
+            border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .mt-copy:hover { background: #0879d1; color: #fff; }
+
+        #titleResult { margin-top: 20px; }
+
+        @media (max-width: 600px) {
+            .mt-item { flex-wrap: wrap; }
+            .mt-text { flex: 1 1 100%; order: 2; }
+            .mt-num { order: 1; }
+            .mt-badge { order: 1; margin-left: auto; }
+            .mt-copy { order: 3; width: 100%; }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- Header / Navbar Section (Now inside body) -->
+    <!-- Header / Navbar Section -->
     <header>
         <div>
             <a href="https://aismarttools.vercel.app/" class="logo">🤖 AI Smart Tools</a>
@@ -44,20 +84,36 @@ title ai generator
             <div class="tool-inputs" style="margin-top: 25px; text-align: left;">
                 <input id="keyword" type="text" placeholder="Enter Main Keyword (e.g. Best SEO Strategies)" />
 
-                <input id="brand" type="text" placeholder="Website / Brand Name (e.g. TechInsights)" style="margin-top: 15px;" />
+                <input id="brand" type="text" placeholder="Website / Brand Name (optional, e.g. TechInsights)" style="margin-top: 15px;" />
+
+                <div class="mt-row">
+                    <div>
+                        <label class="mt-label" for="maxLen">Maximum title length</label>
+                        <select id="maxLen">
+                            <option value="60" selected>Up to 60 characters (Google recommended)</option>
+                            <option value="70">Up to 70 characters</option>
+                            <option value="100">Up to 100 characters</option>
+                            <option value="150">Up to 150 characters (long titles)</option>
+                        </select>
+                    </div>
+                </div>
 
                 <div class="button-area" style="margin-top: 20px; text-align: center;">
-                    <button type="button" onclick="generateTitle()">🚀 Generate Meta Title</button>
+                    <button type="button" id="btnGenerate">🚀 Generate Meta Titles</button>
                 </div>
 
-                <textarea id="titleResult" rows="4" placeholder="Your generated Meta Title will appear here..."></textarea>
+                <div id="titleStatus" role="status" aria-live="polite"></div>
+
+                <ul id="titleList"></ul>
+
+                <textarea id="titleResult" rows="6" placeholder="All generated Meta Titles will appear here (one per line)..." readonly></textarea>
 
                 <div class="button-area" style="text-align: center;">
-                    <button type="button" onclick="copyTitle()">📋 Copy Title</button>
-                    <button type="button" onclick="generateTitle()" class="btn-success">🔄 Regenerate</button>
+                    <button type="button" id="btnCopyAll">📋 Copy All Titles</button>
+                    <button type="button" id="btnRegenerate" class="btn-success">🔄 Regenerate</button>
                 </div>
 
-                <p id="titleCount" style="margin-top: 10px; text-align: center; font-weight: bold; color: #6b7280;">Characters: 0</p>
+                <p id="titleCount" style="margin-top: 10px; text-align: center; font-weight: bold; color: #6b7280;">Titles: 0</p>
             </div>
         </section>
     </main>
@@ -175,7 +231,7 @@ title ai generator
                     <li><a href="https://aismarttools.vercel.app/">Home</a></li>
                     <li><a href="https://aismarttools.vercel.app/blog">Blog</a></li>
                     <li><a href="#">Privacy Policy</a></li>
-                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Terms &amp; Conditions</a></li>
                 </ul>
             </div>
 
@@ -196,7 +252,7 @@ title ai generator
                     <a href="#" aria-label="Twitter">🐤</a>
                     <a href="#" aria-label="LinkedIn">💼</a>
                 </div>
-                <p>Simple & powerful AI tools for everyday tasks.</p>
+                <p>Simple &amp; powerful AI tools for everyday tasks.</p>
             </div>
         </div>
 
@@ -204,12 +260,259 @@ title ai generator
 
         <div class="footer-bottom">
             <p>© 2026 <strong>AI Smart Tools</strong>. All Rights Reserved.</p>
-            <p>Designed for SEO Experts & Marketers</p>
+            <p>Designed for SEO Experts &amp; Marketers</p>
         </div>
     </footer>
 
-    <!-- Global External Script -->
+    <!-- Global External Script (shared by other tools) -->
     <script src="script.js"></script>
+
+    <!-- Meta Title Generator Logic -->
+    <script>
+    (function () {
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        var keywordEl = $("keyword");
+        var brandEl = $("brand");
+        var maxLenEl = $("maxLen");
+        var listEl = $("titleList");
+        var resultEl = $("titleResult");
+        var statusEl = $("titleStatus");
+        var countEl = $("titleCount");
+
+        var SMALL_WORDS = ["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with"];
+        var ACRONYMS = {
+            seo: "SEO", ai: "AI", ui: "UI", ux: "UX", api: "API", css: "CSS", html: "HTML",
+            pdf: "PDF", faq: "FAQ", ctr: "CTR", usa: "USA", uk: "UK", cv: "CV", tv: "TV",
+            pc: "PC", diy: "DIY", gps: "GPS", crm: "CRM", roi: "ROI"
+        };
+
+        // Short templates (best for 50-60 characters)
+        var SHORT_TEMPLATES = [
+            "{K}: The Complete Guide ({Y})",
+            "Best {K} in {Y} – Top Tips & Strategies",
+            "{K} Explained: Everything You Need to Know",
+            "How to Master {K} – Step-by-Step Guide",
+            "{N} Proven {K} Tips That Actually Work",
+            "{K} for Beginners: Easy Guide to Get Started",
+            "Ultimate {K} Checklist: Boost Results Fast",
+            "{K}: Expert Tips, Examples & Best Practices",
+            "Top {N} {K} Ideas to Try in {Y}",
+            "{K} Made Simple: A Practical Guide",
+            "Free {K} Tool – Fast, Easy & Accurate",
+            "{K} Mistakes to Avoid (And What to Do Instead)",
+            "Why {K} Matters: Benefits & How to Start",
+            "{K} vs Alternatives: Which Is Best in {Y}?",
+            "Learn {K} Fast: Proven Strategies for {Y}",
+            "The Ultimate {K} Guide for Better Results",
+            "{K} Secrets: Pro Tips You Need to Know",
+            "Best {K} Strategies to Grow Faster in {Y}",
+            "{K} Guide: What It Is and How It Works",
+            "Complete {K} Handbook: Tips, Tools & Tricks"
+        ];
+
+        // Long templates (for 100 / 150 character mode)
+        var LONG_TEMPLATES = [
+            "{K}: The Complete Guide for {Y} – Expert Tips, Examples & Proven Strategies",
+            "Best {K} in {Y}: Step-by-Step Guide, Tips & Common Mistakes to Avoid",
+            "How to Master {K} Fast – Beginner-Friendly Guide with Practical Examples",
+            "{K} Explained: Everything You Need to Know, Benefits & Best Practices",
+            "Top {N} {K} Strategies That Actually Work – Tested Tips for {Y}",
+            "{K} for Beginners: Easy Step-by-Step Guide, Tools & Pro Tips ({Y})",
+            "Ultimate {K} Checklist: Boost Your Results with Proven, Practical Tips",
+            "{K} vs Alternatives: Detailed Comparison, Pros, Cons & Best Pick for {Y}",
+            "Learn {K} Step by Step: Practical Guide, Examples & Expert Advice",
+            "Why {K} Matters: Key Benefits, Common Mistakes & How to Get Started",
+            "{K} Guide {Y}: What It Is, How It Works & Tips to Get Better Results",
+            "The Complete {K} Handbook: Tools, Tricks, Tips & Best Practices for {Y}"
+        ];
+
+        var NUMBERS = [5, 7, 9, 10, 12];
+
+        function titleCase(str) {
+            return str.trim().replace(/\s+/g, " ").split(" ").map(function (w, i) {
+                var l = w.toLowerCase();
+                if (ACRONYMS[l]) return ACRONYMS[l];
+                if (i > 0 && SMALL_WORDS.indexOf(l) !== -1) return l;
+                if (w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w)) return w;
+                return l.charAt(0).toUpperCase() + l.slice(1);
+            }).join(" ");
+        }
+
+        function shuffle(arr) {
+            for (var i = arr.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+            }
+            return arr;
+        }
+
+        function cutAtWord(str, max) {
+            if (str.length <= max) return str;
+            var cut = str.slice(0, max);
+            var sp = cut.lastIndexOf(" ");
+            return (sp > 20 ? cut.slice(0, sp) : cut).replace(/[\s,:;\-–|]+$/, "");
+        }
+
+        function setStatus(msg, isError) {
+            statusEl.textContent = msg || "";
+            statusEl.className = isError ? "error" : "";
+        }
+
+        function buildTitles(keyword, brand, maxLen) {
+            var K = titleCase(keyword);
+            var Y = new Date().getFullYear();
+            var kwLower = keyword.toLowerCase();
+            var lo = maxLen === 60 ? 50 : Math.round(maxLen * 0.75);
+
+            var pool = maxLen > 70 ? LONG_TEMPLATES.concat(SHORT_TEMPLATES) : SHORT_TEMPLATES.slice();
+            var seen = {};
+            var cands = [];
+
+            pool.forEach(function (tpl) {
+                // "Best best seo" jaisa repeat na ho
+                var firstWord = tpl.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "");
+                if (firstWord && firstWord !== "k" && firstWord !== "n" && firstWord !== "the" &&
+                    (kwLower === firstWord || kwLower.indexOf(firstWord + " ") === 0)) return;
+
+                var N = NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
+                var base = tpl.replace(/\{K\}/g, K).replace(/\{Y\}/g, Y).replace(/\{N\}/g, N);
+                var finalTitle = null;
+
+                if (brand) {
+                    var seps = shuffle([" | ", " - "]);
+                    for (var i = 0; i < seps.length; i++) {
+                        var withBrand = base + seps[i] + brand;
+                        if (withBrand.length <= maxLen) { finalTitle = withBrand; break; }
+                    }
+                }
+                if (!finalTitle && base.length <= maxLen) finalTitle = base;
+                if (!finalTitle) return;
+
+                var key = finalTitle.toLowerCase();
+                if (seen[key]) return;
+                seen[key] = true;
+                cands.push({ text: finalTitle, len: finalTitle.length });
+            });
+
+            // Fallback: koi template fit na ho (lamba keyword)
+            if (!cands.length) {
+                var fb = brand ? cutAtWord(K, maxLen - brand.length - 3) + " | " + brand : K;
+                fb = cutAtWord(fb, maxLen);
+                cands.push({ text: fb, len: fb.length });
+            }
+
+            shuffle(cands);
+            cands.forEach(function (c) {
+                c.inRange = c.len >= lo && c.len <= maxLen;
+                c.dist = c.inRange ? 0 : Math.abs(c.len - lo);
+            });
+            cands.sort(function (a, b) { return a.dist - b.dist; });
+
+            return { titles: cands.slice(0, 10), lo: lo };
+        }
+
+        function copyText(text, btn) {
+            function done() {
+                if (!btn) return;
+                var old = btn.textContent;
+                btn.textContent = "✅ Copied";
+                setTimeout(function () { btn.textContent = old; }, 1200);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+            } else {
+                fallbackCopy(text, done);
+            }
+        }
+
+        function fallbackCopy(text, cb) {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); cb(); } catch (e) { /* ignore */ }
+            ta.remove();
+        }
+
+        function render(result, maxLen) {
+            listEl.innerHTML = "";
+            var lines = [];
+
+            result.titles.forEach(function (t, i) {
+                var li = document.createElement("li");
+                li.className = "mt-item";
+
+                var num = document.createElement("span");
+                num.className = "mt-num";
+                num.textContent = i + 1;
+
+                var text = document.createElement("span");
+                text.className = "mt-text";
+                text.textContent = t.text;
+
+                var badge = document.createElement("span");
+                badge.className = "mt-badge " + (t.inRange ? "ok" : "warn");
+                badge.textContent = t.len + " chars";
+
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "mt-copy";
+                btn.textContent = "Copy";
+                btn.addEventListener("click", function () { copyText(t.text, btn); });
+
+                li.appendChild(num);
+                li.appendChild(text);
+                li.appendChild(badge);
+                li.appendChild(btn);
+                listEl.appendChild(li);
+
+                lines.push(t.text);
+            });
+
+            resultEl.value = lines.join("\n");
+            countEl.textContent = "Titles: " + lines.length + "  •  Best length: " + result.lo + "–" + maxLen + " characters";
+        }
+
+        function generate() {
+            var keyword = keywordEl.value.trim();
+            var brand = brandEl.value.trim();
+            var maxLen = parseInt(maxLenEl.value, 10) || 60;
+
+            if (!keyword) {
+                setStatus("⚠️ Please enter a main keyword first.", true);
+                keywordEl.focus();
+                return;
+            }
+
+            var result = buildTitles(keyword, brand, maxLen);
+            var inRange = result.titles.filter(function (t) { return t.inRange; }).length;
+
+            render(result, maxLen);
+
+            if (!inRange) {
+                setStatus("ℹ️ Keyword/brand lamba hai. Chhota keyword try karein ya length badha dein.", false);
+            } else {
+                setStatus("✅ " + result.titles.length + " SEO-friendly titles ready. Green badge = perfect length.", false);
+            }
+        }
+
+        $("btnGenerate").addEventListener("click", generate);
+        $("btnRegenerate").addEventListener("click", generate);
+        $("btnCopyAll").addEventListener("click", function () {
+            if (!resultEl.value.trim()) { setStatus("⚠️ Pehle titles generate karein.", true); return; }
+            copyText(resultEl.value, this);
+        });
+
+        keywordEl.addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
+        brandEl.addEventListener("keydown", function (e) { if (e.key === "Enter") generate(); });
+        maxLenEl.addEventListener("change", function () { if (keywordEl.value.trim()) generate(); });
+
+    })();
+    </script>
 </body>
 
 </html>
