@@ -1,140 +1,387 @@
-<!-- AI Background Removal - Single File Script -->
-    <script type="module">
-        import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        const imageUpload = document.getElementById("imageUpload");
-        const removeBtn = document.getElementById("removeBtn");
-        const preview = document.getElementById("preview");
-        const status = document.getElementById("brStatus");
-        const downloadBtn = document.getElementById("downloadBtn");
-        const progress = document.getElementById("brProgress");
-        const progressFill = document.getElementById("brProgressFill");
+<title>Free Background Remover – Remove Image Background Online Free | AI Smart Tools</title>
 
-        let selectedFile = null;
-        let resultBlob = null;
-        let previewURL = null;
+<link rel="canonical" href="https://aismarttools.vercel.app/background-remover">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="description" content="Remove image backgrounds instantly with our free AI Background Remover on AI Smart Tools. Fast, accurate, and easy to use for product photos, social media, logos, and more.">
 
-        function setPreviewImage(blobOrFile) {
-            if (previewURL) {
-                URL.revokeObjectURL(previewURL);
-                previewURL = null;
-            }
-            previewURL = URL.createObjectURL(blobOrFile);
-            preview.src = previewURL;
-            preview.style.display = "block";
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+
+<style>
+.br-preview-area { margin-top: 25px; text-align: center; }
+
+.br-preview-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100px;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px dashed #b8c5d6;
+  border-radius: 12px;
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.br-preview-box img {
+  max-width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+#brStatus {
+  margin: 15px 0;
+  font-weight: 600;
+  text-align: center;
+  color: #0879d1;
+}
+
+#removeBtn:disabled { opacity: .65; cursor: not-allowed; }
+
+.br-download {
+  display: none;
+  margin: 15px auto;
+  padding: 12px 25px;
+  background: #0879d1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.br-download:hover { background: #005fae; }
+
+.br-progress {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  height: 9px;
+  margin: 12px auto;
+  background: #dbeafe;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.br-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #0879d1;
+  transition: width .3s ease;
+}
+
+.br-note { color: #64748b; font-size: 13px; margin-top: 10px; }
+
+@media (max-width: 600px) {
+  .br-preview-box img { max-height: 280px; }
+  .br-download { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">🖼️ AI Background Remover</div>
+  <nav>
+    <a href="https://aismarttools.vercel.app/">🏠 Home</a>
+  </nav>
+</header>
+
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+  <div class="announcement-track">
+    🚀 Unlimited Free Image &amp; SEO AI Tools on AI Smart Tools — Fast, Instant &amp; No Signup Required!
+  </div>
+</div>
+
+<!-- Main Tool -->
+<main class="tool-page">
+  <section class="tool-box container">
+
+    <h1>Remove Background in Seconds</h1>
+    <p>Upload your image and remove the background instantly with AI precision.</p>
+
+    <div class="tool-inputs" style="margin-top:25px;">
+
+      <input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp">
+
+      <div class="button-area">
+        <button id="removeBtn" type="button">🖼️ Remove Background</button>
+      </div>
+
+      <div id="brStatus" role="status" aria-live="polite"></div>
+
+      <div class="br-progress" id="brProgress">
+        <div class="br-progress-fill" id="brProgressFill"></div>
+      </div>
+
+      <!-- Image Preview -->
+      <div class="result br-preview-area">
+        <h3>Image Preview</h3>
+
+        <div class="br-preview-box">
+          <img id="preview" src="" alt="Background removed image preview" style="display:none;">
+        </div>
+
+        <button id="downloadBtn" class="br-download" type="button">
+          ⬇️ Download Transparent PNG
+        </button>
+
+        <p class="br-note">Transparent background will be saved as a PNG image.</p>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- Features -->
+<section class="container shadow">
+
+  <h2>Why Use AI Background Remover?</h2>
+
+  <p style="margin-top:10px;color:#6b7280;text-align:center;">
+    Instantly isolate product subjects, portrait photos, signatures, or graphics with clean edges without using complex software like Photoshop.
+  </p>
+
+  <br>
+
+  <h2 style="font-size:24px;">Key Benefits</h2>
+
+  <ul style="list-style:none;line-height:2;padding-left:0;margin-top:15px;">
+    <li>✅ <strong>Automatic Detection:</strong> Smart AI subject identification for clean edge cuts.</li>
+    <li>✅ <strong>E-Commerce Ready:</strong> Perfect for Amazon, eBay, Shopify product listing photos.</li>
+    <li>✅ <strong>Free to Use:</strong> Remove image backgrounds without a paid subscription.</li>
+    <li>✅ <strong>Privacy Focused:</strong> Image processing happens in your browser.</li>
+  </ul>
+
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+
+  <h2>Frequently Asked Questions</h2>
+
+  <div class="faq">
+
+    <details>
+      <summary>How does the AI Background Remover work?</summary>
+      <p>The tool uses AI to identify foreground subjects (people, products, cars) and remove the background.</p>
+    </details>
+
+    <details>
+      <summary>What image formats are supported?</summary>
+      <p>You can upload standard image formats including PNG, JPG, JPEG, and WebP.</p>
+    </details>
+
+    <details>
+      <summary>Is this image background remover free?</summary>
+      <p>Yes, the tool can be used without a subscription or signup. AI model downloads may be required for processing.</p>
+    </details>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+
+  <div class="footer-top">
+    <div class="footer-logo">
+      <h2>AI Smart <span>Tools</span></h2>
+      <p>Your ultimate destination for free, high-performance AI tools for SEO, image processing, and digital creators.</p>
+    </div>
+
+    <div class="footer-tags">
+      <span>#BackgroundRemover</span>
+      <span>#ImageAITools</span>
+      <span>#AISmartTools</span>
+    </div>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-grid">
+
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <ul>
+        <li><a href="https://aismarttools.vercel.app/">Home</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms &amp; Conditions</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Popular AI Tools</h3>
+      <ul>
+        <li><a href="#">AI Meta Generator</a></li>
+        <li><a href="#">YouTube Title Generator</a></li>
+        <li><a href="#">AI Voice Generator</a></li>
+        <li><a href="#">AI Keyword Generator</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col follow">
+      <h3>Connect With Us</h3>
+      <div class="social-icons">
+        <a href="#" aria-label="Website">🌐</a>
+        <a href="#" aria-label="Twitter">🐤</a>
+        <a href="#" aria-label="LinkedIn">💼</a>
+      </div>
+      <p>Simple &amp; powerful AI tools for everyday tasks.</p>
+    </div>
+
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-bottom">
+    <p>© 2026 <strong>AI Smart Tools</strong>. All Rights Reserved.</p>
+    <p>Designed for SEO Experts &amp; Creators</p>
+  </div>
+
+</footer>
+
+<!-- AI Background Removal Script -->
+<script type="module">
+
+import { removeBackground } from
+  "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
+
+const imageUpload = document.getElementById("imageUpload");
+const removeBtn = document.getElementById("removeBtn");
+const preview = document.getElementById("preview");
+const status = document.getElementById("brStatus");
+const downloadBtn = document.getElementById("downloadBtn");
+const progress = document.getElementById("brProgress");
+const progressFill = document.getElementById("brProgressFill");
+
+let selectedFile = null;
+let resultBlob = null;
+let previewURL = null;
+
+// Image Upload
+imageUpload.addEventListener("change", () => {
+  const file = imageUpload.files[0];
+
+  selectedFile = null;
+  resultBlob = null;
+  downloadBtn.style.display = "none";
+  status.textContent = "";
+  progress.style.display = "none";
+  progressFill.style.width = "0%";
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+    previewURL = null;
+  }
+
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    status.textContent = "❌ Please upload PNG, JPG or WebP image.";
+    preview.style.display = "none";
+    return;
+  }
+
+  if (file.size > 15 * 1024 * 1024) {
+    status.textContent = "❌ Image size must be below 15MB.";
+    preview.style.display = "none";
+    return;
+  }
+
+  selectedFile = file;
+  previewURL = URL.createObjectURL(file);
+  preview.src = previewURL;
+  preview.style.display = "block";
+  status.textContent = "✅ Image uploaded successfully!";
+});
+
+// Remove Background
+removeBtn.addEventListener("click", async () => {
+  if (!selectedFile) {
+    status.textContent = "⚠️ Please upload an image first.";
+    return;
+  }
+
+  removeBtn.disabled = true;
+  removeBtn.textContent = "⏳ Processing...";
+  downloadBtn.style.display = "none";
+  progress.style.display = "block";
+  progressFill.style.width = "0%";
+  status.textContent = "🤖 Loading AI model... first use may take 30-60 seconds.";
+
+  try {
+    const blob = await removeBackground(selectedFile, {
+      publicPath: "https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
+      output: { format: "image/png" },
+      progress: (key, current, total) => {
+        if (total > 0) {
+          const percent = Math.min(100, Math.round((current / total) * 100));
+          progressFill.style.width = percent + "%";
+          status.textContent = "🤖 Downloading/processing... " + percent + "%";
         }
+      }
+    });
 
-        imageUpload.addEventListener("change", () => {
-            const file = imageUpload.files[0];
+    if (!blob || blob.size === 0) throw new Error("Empty result");
 
-            selectedFile = null;
-            resultBlob = null;
+    resultBlob = blob;
 
-            downloadBtn.style.display = "none";
-            status.textContent = "";
-            progress.style.display = "none";
-            progressFill.style.width = "0%";
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = URL.createObjectURL(resultBlob);
+    preview.src = previewURL;
+    preview.style.display = "block";
 
-            if (!file) {
-                if (previewURL) {
-                    URL.revokeObjectURL(previewURL);
-                    previewURL = null;
-                }
-                preview.removeAttribute("src");
-                preview.style.display = "none";
-                return;
-            }
+    progressFill.style.width = "100%";
+    status.textContent = "🎉 Background removed successfully!";
+    downloadBtn.style.display = "inline-block";
 
-            if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-                status.textContent = "❌ Please upload a PNG, JPG, or WebP image.";
-                preview.style.display = "none";
-                return;
-            }
+  } catch (error) {
+    console.error("Background Remover Error:", error);
+    status.textContent = "❌ Failed: " + (error.message || "see console (F12)");
+  } finally {
+    removeBtn.disabled = false;
+    removeBtn.textContent = "🖼️ Remove Background";
+  }
+});
 
-            if (file.size > 15 * 1024 * 1024) {
-                status.textContent = "❌ Image size must be below 15MB.";
-                preview.style.display = "none";
-                return;
-            }
+// Download Transparent PNG
+downloadBtn.addEventListener("click", () => {
+  if (!resultBlob) {
+    status.textContent = "Please remove the background first.";
+    return;
+  }
 
-            selectedFile = file;
-            setPreviewImage(file);
-            status.textContent = "✅ Image uploaded successfully! Click 'Remove Background'.";
-        });
+  const url = URL.createObjectURL(resultBlob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "ai-background-removed.png";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-        removeBtn.addEventListener("click", async () => {
-            if (!selectedFile) {
-                status.textContent = "⚠️ Please upload an image first.";
-                return;
-            }
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
 
-            removeBtn.disabled = true;
-            removeBtn.textContent = "⏳ Processing...";
+</script>
 
-            downloadBtn.style.display = "none";
-            progress.style.display = "block";
-            progressFill.style.width = "5%";
-
-            status.textContent = "🤖 Downloading AI model & removing background (first run takes longer)...";
-
-            try {
-                const blob = await removeBackground(selectedFile, {
-                    model: "isnet_fp16",
-                    output: {
-                        format: "image/png",
-                        quality: 1,
-                        type: "foreground"
-                    },
-                    progress: (key, current, total) => {
-                        if (total > 0) {
-                            const percent = Math.min(100, Math.round((current / total) * 100));
-                            progressFill.style.width = percent + "%";
-                            status.textContent = `🤖 Processing (${key}): ${percent}%`;
-                        }
-                    }
-                });
-
-                if (!blob || blob.size === 0) {
-                    throw new Error("Empty image returned by background removal model.");
-                }
-
-                resultBlob = blob;
-                setPreviewImage(resultBlob);
-
-                progressFill.style.width = "100%";
-                status.textContent = "🎉 Background removed successfully!";
-                downloadBtn.style.display = "inline-block";
-            } catch (error) {
-                console.error("Background Remover Error:", error);
-                const message = error instanceof Error ? error.message : String(error);
-                status.textContent = `❌ Failed: ${message}`;
-            } finally {
-                removeBtn.disabled = false;
-                removeBtn.textContent = "🖼️ Remove Background";
-            }
-        });
-
-        downloadBtn.addEventListener("click", () => {
-            if (!resultBlob) {
-                status.textContent = "⚠️ Please remove the background first.";
-                return;
-            }
-
-            const url = URL.createObjectURL(resultBlob);
-            const link = document.createElement("a");
-            const baseName = selectedFile?.name
-                ? selectedFile.name.replace(/\.[^/.]+$/, "")
-                : "ai-background-removed";
-
-            link.href = url;
-            link.download = `${baseName}-no-bg.png`;
-
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            setTimeout(() => {
-                URL.revokeObjectURL(url);
-            }, 1500);
-        });
-    </script>
+</body>
+</html>
